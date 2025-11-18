@@ -15,7 +15,7 @@ const pool = mysql.createPool({
   host: "127.0.0.1",
   user: "root",
   password: "Leonard1234#1234",
-  database: "cathoric",
+  database: "tucasa",
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
@@ -51,7 +51,6 @@ app.get('/api/students', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-
 app.get('/api/students/download', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM tmcs ORDER BY created_at ASC');
