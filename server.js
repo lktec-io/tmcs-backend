@@ -15,7 +15,7 @@ const pool = mysql.createPool({
   host: "127.0.0.1",
   user: "root",
   password: "Leonard1234#1234",
-  database: "tucasa",
+  database: "cathoric",
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
