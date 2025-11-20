@@ -57,7 +57,14 @@ app.get('/api/students', async (req, res) => {
 });
 app.get('/api/students/download', async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM tmcs ORDER BY created_at ASC');
+    const [rows] = await pool.query(`
+  SELECT 
+    id, full_name, gender, address, baptism_status,
+    sacrament, confirmation,
+    email, phone, course, year_of_study, leadership_position, created_at
+  FROM tmcs ORDER BY created_at ASC
+`);
+
 
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Tmcs-tia');
