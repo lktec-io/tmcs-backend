@@ -24,17 +24,21 @@ const pool = mysql.createPool({
 app.post('/api/register', async (req, res) => {
   try {
     const {
-      full_name, gender, address, baptism_status,
-      email, phone, course, year_of_study, leadership_position
-    } = req.body;
+  full_name, gender, address, baptism_status,
+  sacrament, confirmation,   // <-- Added
+  email, phone, course, year_of_study, leadership_position
+} = req.body;
 
-    const [result] = await pool.execute(
-      `INSERT INTO tmcs 
-       (full_name, gender, address, baptism_status, email, phone, course, year_of_study, leadership_position)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [full_name, gender, address, baptism_status, email, phone, course, year_of_study, leadership_position]
-    );
-
+const [result] = await pool.execute(
+  `INSERT INTO tmcs 
+   (full_name, gender, address, baptism_status, sacrament, confirmation, email, phone, course, year_of_study, leadership_position)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  [
+    full_name, gender, address, baptism_status,
+    sacrament, confirmation,  // <-- Added
+    email, phone, course, year_of_study, leadership_position
+  ]
+);
     res.json({ success: true, id: result.insertId });
   } catch (err) {
     console.error(err);
@@ -59,21 +63,21 @@ app.get('/api/students/download', async (req, res) => {
     const sheet = workbook.addWorksheet('Tmcs-tia');
 
     sheet.columns = [
-      { header: 'S/N', key: 'id', width: 3 },
-      { header: 'Full Name', key: 'full_name', width: 28 },
-      { header: 'Gender', key: 'gender', width: 8 },
-      { header: 'Address', key: 'address', width: 18 },
-      { header: 'Baptism Status', key: 'baptism_status', width: 14 },
-      { header: 'Email', key: 'email', width: 30 },
-      { header: 'Phone', key: 'phone', width: 14 },
-      { header: 'Course', key: 'course', width: 10 },
-      { header: 'Year', key: 'year_of_study', width: 5 },
-      { header: 'Leadership Position', key: 'leadership_position', width: 20 },
-      { header: 'Registered on', key: 'created_at', width: 14 },
-    ];
-
+  { header: 'S/N', key: 'id', width: 3 },
+  { header: 'Full Name', key: 'full_name', width: 28 },
+  { header: 'Gender', key: 'gender', width: 8 },
+  { header: 'Address', key: 'address', width: 18 },
+  { header: 'Baptism Status', key: 'baptism_status', width: 14 },
+  { header: 'Sacrament', key: 'sacrament', width: 12 },       // NEW
+  { header: 'Confirmation', key: 'confirmation', width: 12 }, // NEW
+  { header: 'Email', key: 'email', width: 30 },
+  { header: 'Phone', key: 'phone', width: 14 },
+  { header: 'Course', key: 'course', width: 10 },
+  { header: 'Year', key: 'year_of_study', width: 5 },
+  { header: 'Leadership Position', key: 'leadership_position', width: 20 },
+  { header: 'Registered on', key: 'created_at', width: 14 },
+];
     rows.forEach(r => sheet.addRow(r));
-
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', `attachment; filename=TMCS-Registration.xlsx`);
 
