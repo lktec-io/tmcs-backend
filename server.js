@@ -21,6 +21,8 @@ const pool = mysql.createPool({
   queueLimit: 0,
 });
 
+
+
 app.post('/api/register', async (req, res) => {
   try {
     const {
@@ -28,6 +30,19 @@ app.post('/api/register', async (req, res) => {
   sacrament, confirmation,   // <-- Added
   email, phone, course, year_of_study, leadership_position
 } = req.body;
+
+ // 1️⃣ Check kama user tayari yupo kwa email au phone
+    const [existing] = await pool.execute(
+      "SELECT id FROM tmcs WHERE email = ? OR phone = ? LIMIT 1",
+      [email, phone]
+    );
+    if (existing.length > 0) {
+      return res.status(409).json({
+        success: false,
+        message: "You are already registered!"
+      });
+    }
+
 
 const [result] = await pool.execute(
   `INSERT INTO tmcs 
@@ -45,6 +60,9 @@ const [result] = await pool.execute(
     res.status(500).json({ success: false, error: err.message });
   }
 });
+
+
+
 
 app.get('/api/students', async (req, res) => {
   try {
